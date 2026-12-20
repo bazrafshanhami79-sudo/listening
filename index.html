@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Hami Bazrafshan | Selected recordings</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;padding:clamp(18px,5vw,56px);max-width:980px;color:#183439;background:#fffefa;font:19px/1.35 Georgia,serif}header,footer,small,button,span{font:14px/1.45 Arial,sans-serif}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,span{letter-spacing:.11em;text-transform:uppercase;color:#96391f;font-size:12px;font-weight:bold}header{border-top:3px solid #183439;padding-top:16px}h1,h2{font-weight:400;margin:0}h1{font-size:clamp(36px,6vw,65px);letter-spacing:-.04em;margin-top:18px}h2{font-size:32px}p{margin:6px 0 10px}button{background:#183439;color:white;padding:11px 20px;cursor:pointer;border:none;border-radius:30px}section{border-top:1px solid #aebdb9;padding:22px 0;display:grid;grid-template-columns:55px 1fr;scroll-margin:20px}section:target{border-top:3px solid #96391f}section:target h2{color:#96391f}span{margin-top:11px}audio{display:block;width:100%;height:42px;margin-top:14px}small{color:#465f60}footer{border-top:1px solid #aebdb9;padding:16px 0}main{margin-top:26px}a{color:#96391f} @media(max-width:550px){section{display:block}body{font-size:17px}span{display:block;margin:0}.line{gap:4px}h2{font-size:28px}}details{margin-top:16px}summary{cursor:pointer;color:#96391f;font:16px Arial;padding:9px 0}[hidden]{display:none!important}video{display:block;width:100%;aspect-ratio:16/9;background:black;margin:10px 0}</style>
+<header>Selected recordings <div>Three audio excerpts · 2 min 06 sec</div></header><h1>Hami Bazrafshan</h1><div class="line"><p>Composition and santur</p><button id="all">Play all audio</button></div><main><section id="sufi"><span>01</span><div><div class="line"><h2>Sufi (Live)</h2><small>0:03–0:46 in the recording</small></div><p>Twice, muted strokes interrupt the opening phrase. On the third attempt, the melody continues.</p><small>Solo santur · Niavaran Cultural Center, Tehran · 8 May 2025</small><audio aria-label="Sufi (Live)" controls preload="none" src="sufi.mp3"></audio><details id="performance"><summary>Watch Sufi live · 0:50</summary><small>Hami Bazrafshan is seated at the centre of the stage. The camera moves closer as the phrase returns.</small><video controls playsinline preload="none" aria-label="Sufi live at Niavaran Cultural Center" hidden></video><div id="progress" aria-live="polite"></div><button hidden id="retry">Retry</button></details></div></section><section id="isfahan"><span>02</span><div><div class="line"><h2>Isfahan</h2><small>5:24–6:07 in the recording</small></div><p>After a brief hush, the kamancheh holds long notes against a sudden flurry of santur strokes.</p><small>Kamancheh · Negar Yasamani</small><audio aria-label="Isfahan" controls preload="none" src="isfahan.mp3"></audio></div></section><section id="tehran"><span>03</span><div><div class="line"><h2>Tehran</h2><small>0:40–1:20 in the recording</small></div><p>Twelve seconds in, a recorded station announcement on the Tehran Metro carries the music into the next passage.</p><small>Percussion and rhythmic design · Hamid Ghanbari</small><audio aria-label="Tehran" controls preload="none" src="tehran.mp3"></audio></div></section></main><footer>Hami Bazrafshan · Tehran, Iran <a href="https://open.spotify.com/artist/0AxVI2gyPc3lpYOkFXFOK0">Artist on Spotify</a></footer><div role="status"></div><script>
+const tracks=[...document.querySelectorAll('audio')],btn=document.querySelector('button'),msg=document.querySelector('[role=status]');
+let sequence=false;
+function mode(v){sequence=v;btn.textContent=v?'Stop sequence':'Play all audio'}
+function start(i){let t=tracks[i];t.currentTime=0;t.play().catch(()=>{mode(false);msg.textContent='Select play on the next recording to continue.'})}
+btn.onclick=()=>{film.pause();msg.textContent='';tracks.forEach(t=>t.pause());mode(!sequence);if(sequence)start(0)};
+tracks.forEach((t,i)=>{t.onplay=()=>{tracks.forEach(o=>{if(o!==t)o.pause()});msg.textContent=''};t.onended=()=>{if(sequence&&i<2)start(i+1);else mode(false)};t.onerror=()=>{mode(false);msg.textContent='Unable to load this recording.'}})
+const film=document.querySelector('video'),panel=document.querySelector('details');
+film.onplay=()=>{mode(false);tracks.forEach(t=>t.pause())};
+tracks.forEach(t=>t.addEventListener('play',()=>film.pause()));
+const progress=document.getElementById('progress'),retry=document.getElementById('retry');
+let busy=false;
+const data=new Array(22);
+async function loadFilm(){
+ if(busy||film.src)return;
+ busy=true;retry.hidden=true;
+ let next=0,done=data.filter(Boolean).length;
+ const update=()=>progress.textContent='Loading video · '+Math.round(100*done/22)+'%';
+ update();
+ async function worker(){
+  while(next<data.length){
+   const i=next++;
+   if(data[i])continue;
+   const res=await fetch('sufi-live.part'+String(i).padStart(2,'0'));
+   if(!res.ok)throw Error();
+   const part=await res.arrayBuffer();
+   if(part.byteLength!==(i===21?76665:1500000))throw Error();
+   data[i]=part;done++;update();
+  }
+ }
+ await Promise.allSettled(Array.from({length:4},worker));
+ busy=false;
+ if(done!==22){progress.textContent='Video could not be loaded.';retry.hidden=false;return}
+ film.src=URL.createObjectURL(new Blob(data,{type:'video/mp4'}));
+ data.fill(null);film.hidden=false;progress.textContent='';
+}
+retry.onclick=loadFilm;
+panel.ontoggle=()=>{if(!panel.open)film.pause();else loadFilm()};
+function reveal(){if(location.hash==='#performance'){panel.open=true;panel.scrollIntoView()}}
+window.addEventListener('hashchange',reveal);reveal()
+</script></html>
